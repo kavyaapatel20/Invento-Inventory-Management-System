@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ logo_name }}{% endblock %}</title>
+
+    <!-- Google Fonts & FontAwesome -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header d-flex align-items-center justify-content-between">
+            <h4 class="m-0 text-white font-weight-bold d-flex align-items-center">
+                <i class="fa-solid fa-boxes-stacked text-primary me-2 shadow-sm"
+                    style="filter: drop-shadow(0 2px 4px var(--primary-glow));"></i>
+                <span>invento.</span>
+            </h4>
+        </div>
+
+        <div class="py-3 flex-grow-1 overflow-y-auto">
+            <!-- Global / Common links -->
+            <a href="{% url 'dashboard' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i>Dashboard
+            </a>
+
+            {% if user.role == 'Admin' or user.role == 'Manager' %}
+            <!-- Management Links -->
+            <div class="px-4 py-2 mt-3 text-uppercase text-muted small font-weight-bold"
+                style="font-size: 0.65rem; letter-spacing: 0.1em; opacity: 0.7;">Management</div>
+
+            <a href="{% url 'product_list' %}" class="nav-link {% if 'product' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-box"></i>Products
+            </a>
+            {% endif %}
+
+            {% if user.role == 'Admin' %}
+            <a href="{% url 'category_list' %}" class="nav-link {% if 'category' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-tags"></i>Categories
+            </a>
+            <a href="{% url 'supplier_list' %}" class="nav-link {% if 'supplier' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-truck-field"></i>Suppliers
+            </a>
+            {% endif %}
+
+            <!-- Staff & Admin common links -->
+            <div class="px-4 py-2 mt-3 text-uppercase text-muted small font-weight-bold"
+                style="font-size: 0.65rem; letter-spacing: 0.1em; opacity: 0.7;">Transactions</div>
+
+            <a href="{% url 'purchase_list' %}" class="nav-link {% if 'purchase' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-cart-shopping"></i>Purchases
+            </a>
+            <a href="{% url 'sales_list' %}"
+                class="nav-link {% if 'sales' in request.path or 'sale' in request.path and 'purchase' not in request.path %}active{% endif %}">
+                <i class="fa-solid fa-receipt"></i>Sales
+            </a>
+
+            <div class="px-4 py-2 mt-3 text-uppercase text-muted small font-weight-bold"
+                style="font-size: 0.65rem; letter-spacing: 0.1em; opacity: 0.7;">Insights</div>
+
+            <a href="{% url 'inventory_status' %}"
+                class="nav-link {% if 'inventory' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-warehouse"></i>Inventory
+                {% if low_stock_count > 0 %}
+                <span class="badge bg-danger ms-auto">{{ low_stock_count }}</span>
+                {% endif %}
+            </a>
+
+            {% if user.role == 'Admin' or user.role == 'Manager' %}
+            <a href="{% url 'reports_home' %}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-invoice-dollar"></i>Reports
+            </a>
+            {% endif %}
+        </div>
+
+
+    </nav>
+
+    <!-- Main Content Area -->
+    <div id="content">
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand-lg top-navbar navbar-light bg-white sticky-top">
+            <div class="container-fluid px-0">
+                <button type="button" id="sidebarCollapse" class="btn btn-link p-0 text-dark me-3 d-lg-none">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
+
+                <div class="d-none d-md-flex align-items-center">
+                    <span class="text-muted small d-flex align-items-center gap-2">
+                        <i class="fa-regular fa-calendar text-primary"></i>
+                        <span>Today is <strong>{% now "d M Y" %}</strong></span>
+                    </span>
+                </div>
+
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <div class="text-end d-none d-sm-block">
+                        <span class="fw-bold text-dark me-1" style="font-size: 0.9rem;">{{ user.username }}</span>
+                        <span
+                            class="badge {% if user.role == 'Admin' %}bg-primary{% elif user.role == 'Manager' %}bg-success{% else %}bg-secondary{% endif %} text-uppercase"
+                            style="font-size: 0.65rem; vertical-align: middle;">
+                            {{ user.role }}
+                        </span>
+                    </div>
+
+                    <div class="vr mx-1" style="height: 24px; opacity: 0.15;"></div>
+
+                    <a href="{% url 'logout' %}"
+                        class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill"
+                        style="font-size: 0.8rem;">
+                        <i class="fa-solid fa-right-from-bracket" style="font-size: 0.85rem;"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Body Content -->
+        <div class="container-fluid p-4 p-md-5 flex-grow-1" style="max-width: 1600px; width: 100%;">
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-white border-top py-3.5 px-4 px-md-5 mt-auto">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="text-muted small">&copy; {% now "Y" %} <strong>invento.</strong> All rights
+                    reserved.</span>
+                <span class="badge bg-light text-muted font-monospace"
+                    style="font-size: 0.7rem; border-color: var(--border);">v1.0.0</span>
+            </div>
+        </footer>
+    </div>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Bootstrap Toasts Container for Messages -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="toast align-items-center text-white bg-{{ message.tags }} border-0 shadow-lg" role="alert"
+            aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    {% if message.tags == 'success' %}
+                    <i class="fa-solid fa-circle-check"></i>
+                    {% elif message.tags == 'danger' %}
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    {% else %}
+                    <i class="fa-solid fa-circle-info"></i>
+                    {% endif %}
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Initialize bootstrap toasts
+            $('.toast').each(function () {
+                var toast = new bootstrap.Toast($(this));
+                toast.show();
+            });
+
+            // Sidebar toggler for mobile
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            // Initialize datatables on all elements with class .datatable
+            if ($('.datatable').length > 0) {
+                $('.datatable').DataTable({
+                    "responsive": true,
+                    "lengthMenu": [5, 10, 25, 50],
+                    "pageLength": 10,
+                    "order": [],
+                    "language": {
+                        "searchPlaceholder": "Search records...",
+                        "search": ""
+                    }
+                });
+
+                // Style search input to look like Bootstrap input
+                $('.dataTables_filter input').addClass('form-control form-control-sm d-inline-block w-auto ms-2');
+                $('.dataTables_length select').addClass('form-select form-select-sm d-inline-block w-auto');
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

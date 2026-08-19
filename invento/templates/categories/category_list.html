@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Invento{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark m-0">Category Management</h2>
+        <p class="text-muted m-0">Organize and manage your product categories</p>
+    </div>
+    <div>
+        <a href="{% url 'category_create' %}" class="btn btn-primary fw-semibold shadow-sm">
+            <i class="fa-solid fa-plus me-1"></i> Add Category
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th style="width: 5%">ID</th>
+                    <th style="width: 30%">Name</th>
+                    <th style="width: 45%">Description</th>
+                    <th style="width: 20%" class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td class="text-muted font-monospace">#{{ category.id }}</td>
+                    <td class="fw-bold text-primary">{{ category.name }}</td>
+                    <td>{{ category.description|default:"<span class='text-muted small italic'>No description provided</span>" }}</td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{% url 'category_update' category.id %}" class="btn btn-sm btn-outline-secondary" title="Edit Category">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </a>
+                            <a href="{% url 'category_delete' category.id %}" class="btn btn-sm btn-outline-danger" title="Delete Category">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-tag d-block fs-1 mb-3 text-muted opacity-50"></i>
+                        No categories found. Create a category to start organizing products.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

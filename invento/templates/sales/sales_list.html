@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales History - Invento{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold text-dark m-0" style="letter-spacing: -0.02em;">Sales Management</h2>
+        <p class="text-muted m-0">Record outgoing stock and track revenues</p>
+    </div>
+    <div>
+        <a href="{% url 'sale_create' %}" class="btn btn-primary fw-semibold shadow-sm px-4 py-2.5 d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, var(--success) 0%, #059669 100%) !important; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25) !important;">
+            <i class="fa-solid fa-plus"></i> Record New Sale
+        </a>
+    </div>
+</div>
+
+<!-- Search Filter Bar -->
+<div class="card border-0 shadow-sm p-4 mb-4 bg-white">
+    <form method="GET" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group" style="border-radius: var(--radius-sm); overflow: hidden;">
+                <span class="input-group-text bg-light border-end-0 text-muted px-3"><i class="fa-solid fa-magnifying-glass" style="opacity: 0.6;"></i></span>
+                <input type="text" name="q" class="form-control border-start-0" placeholder="Search by Product..." value="{{ query }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">Search</button>
+        </div>
+        {% if query %}
+        <div class="col-md-2">
+            <a href="{% url 'sales_list' %}" class="btn btn-light border w-100 fw-semibold text-secondary">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="table-responsive border-0">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th class="ps-0">Date</th>
+                    <th>Product</th>
+                    <th class="text-center">Quantity</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end pe-0">Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td class="font-monospace text-muted ps-0" style="font-size: 0.85rem;">{{ sale.date|date:"d M Y H:i" }}</td>
+                    <td class="fw-bold text-dark" style="font-size: 0.95rem;">{{ sale.product.name }}</td>
+                    <td class="text-center"><span class="badge bg-light text-dark px-2.5 py-1.5 font-monospace">{{ sale.quantity }}</span></td>
+                    <td class="text-end font-monospace">₹{{ sale.price }}</td>
+                    <td class="text-end fw-bold text-success font-monospace pe-0">₹{{ sale.total_revenue }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <div class="py-4">
+                            <i class="fa-solid fa-cash-register d-block fs-1 mb-3 text-muted opacity-40"></i>
+                            No sales found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

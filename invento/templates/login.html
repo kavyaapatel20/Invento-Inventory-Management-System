@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login - Invento{% endblock %}
+
+{% block login_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); font-family: 'Outfit', sans-serif; padding: 2rem;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5 col-xl-4">
+                
+                <div class="text-center mb-4">
+                    <h2 class="fw-extrabold text-dark d-inline-flex align-items-center gap-2" style="letter-spacing: -0.03em;">
+                        <i class="fa-solid fa-boxes-stacked text-primary" style="filter: drop-shadow(0 2px 8px var(--primary-glow));"></i>invento.
+                    </h2>
+                    <p class="text-muted small text-uppercase tracking-wider mt-1" style="letter-spacing: 0.15em; font-weight: 600; font-size: 0.725rem;">Inventory Control Workspace</p>
+                </div>
+                
+                <div class="card border-0 shadow-lg p-4 p-sm-5 bg-white rounded-4" style="box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06) !important; border: 1px solid var(--border) !important;">
+                    <h4 class="text-center text-dark mb-4 fw-bold" style="letter-spacing: -0.01em;">Sign In</h4>
+                    
+                    <form method="POST" action="{% url 'login' %}" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Username Field -->
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label small fw-semibold text-muted mb-2" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Username</label>
+                            <div class="input-group login-input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted px-3">
+                                    <i class="fa-solid fa-user" style="font-size: 0.95rem; color: #64748b;"></i>
+                                </span>
+                                <input type="text" name="username" class="form-control bg-white border-start-0 ps-1" placeholder="Enter username" id="id_username" required style="padding-top: 0.75rem; padding-bottom: 0.75rem; font-size: 0.95rem; font-family: 'Inter', sans-serif; color: #0f172a;">
+                            </div>
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label small fw-semibold text-muted mb-2" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Password</label>
+                            <div class="input-group login-input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted px-3">
+                                    <i class="fa-solid fa-lock" style="font-size: 0.95rem; color: #64748b;"></i>
+                                </span>
+                                <input type="password" name="password" class="form-control bg-white border-start-0 ps-1" placeholder="Enter password" id="id_password" required style="padding-top: 0.75rem; padding-bottom: 0.75rem; font-size: 0.95rem; font-family: 'Inter', sans-serif; color: #0f172a;">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill hover-scale mb-2" style="font-size: 0.95rem;">
+                            <i class="fa-solid fa-right-to-bracket me-2 small"></i>Login Workspace
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'landing' %}" class="text-muted small text-decoration-none hover-text-primary transition-all d-inline-flex align-items-center gap-1.5" style="font-size: 0.8rem; font-weight: 500;">
+                        <i class="fa-solid fa-arrow-left" style="font-size: 0.75rem;"></i> Back to Landing Page
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-scale {
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hover-scale:hover {
+        transform: translateY(-2px) scale(1.01);
+    }
+    .login-input-group {
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        transition: all 0.25s ease;
+        border: 1px solid var(--border);
+    }
+    .login-input-group:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+    .login-input-group .form-control {
+        border: none !important;
+    }
+    .login-input-group .form-control:focus {
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+    .login-input-group .input-group-text {
+        border: none !important;
+        background-color: #f8fafc !important;
+    }
+    .hover-text-primary:hover {
+        color: var(--primary) !important;
+    }
+</style>
+{% endblock %}

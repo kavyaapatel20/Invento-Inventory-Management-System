@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Invento{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-dark m-0">Reports Center</h2>
+    <p class="text-muted m-0">Generate and export system reports in CSV or PDF format</p>
+</div>
+
+<div class="row g-4">
+    <!-- Product Catalog Report -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-box fs-4"></i>
+                </div>
+                <h5 class="fw-bold m-0 text-dark">Product Catalog</h5>
+            </div>
+            <p class="text-muted small flex-grow-1">
+                Generates a complete list of all registered products, including category structures, supplier associations, current stock quantities, and base pricing levels.
+            </p>
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                <a href="{% url 'export_report_csv' 'products' %}" class="btn btn-sm btn-outline-secondary w-50">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{% url 'export_report_pdf' 'products' %}" class="btn btn-sm btn-outline-primary w-50">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Status Report -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-success bg-opacity-10 text-success">
+                    <i class="fa-solid fa-warehouse fs-4"></i>
+                </div>
+                <h5 class="fw-bold m-0 text-dark">Stock Availability</h5>
+            </div>
+            <p class="text-muted small flex-grow-1">
+                Analyzes current stock counts against minimum safety stock thresholds, labeling items as In Stock, Out of Stock, or Low Stock.
+            </p>
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                <a href="{% url 'export_report_csv' 'stock' %}" class="btn btn-sm btn-outline-secondary w-50">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{% url 'export_report_pdf' 'stock' %}" class="btn btn-sm btn-outline-primary w-50">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Report -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-cart-shopping fs-4"></i>
+                </div>
+                <h5 class="fw-bold m-0 text-dark">Purchase History</h5>
+            </div>
+            <p class="text-muted small flex-grow-1">
+                Compiles all incoming inventory purchases, logging quantity counts, buying prices, transaction dates, and supplier information.
+            </p>
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                <a href="{% url 'export_report_csv' 'purchases' %}" class="btn btn-sm btn-outline-secondary w-50">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{% url 'export_report_pdf' 'purchases' %}" class="btn btn-sm btn-outline-primary w-50">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Report -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-purple bg-opacity-10 text-purple" style="color: #a855f7;">
+                    <i class="fa-solid fa-receipt fs-4"></i>
+                </div>
+                <h5 class="fw-bold m-0 text-dark">Sales Revenue</h5>
+            </div>
+            <p class="text-muted small flex-grow-1">
+                Extracts historical sales records showing quantities sold, selling prices, overall revenues, and customer transaction dates.
+            </p>
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                <a href="{% url 'export_report_csv' 'sales' %}" class="btn btn-sm btn-outline-secondary w-50">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{% url 'export_report_pdf' 'sales' %}" class="btn btn-sm btn-outline-primary w-50">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Report -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-danger bg-opacity-10 text-danger">
+                    <i class="fa-solid fa-circle-exclamation fs-4"></i>
+                </div>
+                <h5 class="fw-bold m-0 text-dark">Low Stock Alerts</h5>
+            </div>
+            <p class="text-muted small flex-grow-1">
+                Generates a targeted report listing only items that require replenishment because their stock has fallen below the safety minimum level.
+            </p>
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                <a href="{% url 'export_report_csv' 'low_stock' %}" class="btn btn-sm btn-outline-secondary w-50">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{% url 'export_report_pdf' 'low_stock' %}" class="btn btn-sm btn-outline-primary w-50">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

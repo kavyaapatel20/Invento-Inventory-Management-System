@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Status - Invento{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold text-dark m-0" style="letter-spacing: -0.02em;">Inventory Tracking</h2>
+        <p class="text-muted m-0">Monitor current stock status and availability alerts</p>
+    </div>
+    <div class="d-flex gap-2.5">
+        {% if show_low_stock %}
+        <a href="{% url 'inventory_status' %}" class="btn btn-light border fw-semibold px-4 py-2.5 d-inline-flex align-items-center gap-2">
+             Show All Products
+        </a>
+        {% else %}
+        <a href="{% url 'inventory_status' %}?low_stock=true" class="btn btn-primary fw-semibold px-4 py-2.5 d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, var(--danger) 0%, #e11d48 100%) !important; box-shadow: 0 4px 10px rgba(244, 63, 94, 0.25) !important; border: none;">
+            <i class="fa-solid fa-circle-exclamation"></i> Show Low Stock Only
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stock summary alert -->
+{% if show_low_stock %}
+<div class="alert alert-danger border-0 shadow-sm d-flex align-items-center gap-3 p-4 mb-4 rounded-4" style="background-color: var(--danger-glow); border-left: 4px solid var(--danger) !important;" role="alert">
+    <i class="fa-solid fa-triangle-exclamation text-danger fs-4"></i>
+    <div class="text-dark">
+        <strong class="text-danger" style="font-weight: 700;">Low Stock Filter Active:</strong> Showing only items that have fallen below their configured safety minimum levels.
+    </div>
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="table-responsive border-0">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th class="ps-0">Product Name</th>
+                    <th>Category</th>
+                    <th>Supplier</th>
+                    <th class="text-center">Current Stock</th>
+                    <th class="text-center">Safety Level</th>
+                    <th class="text-center">Availability Status</th>
+                    <th class="text-center pe-0">Quick Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td class="fw-bold text-dark ps-0" style="font-size: 0.95rem;">{{ product.name }}</td>
+                    <td><span class="badge bg-light text-dark">{{ product.category.name }}</span></td>
+                    <td class="text-muted" style="font-size: 0.875rem;">{{ product.supplier.name }}</td>
+                    <td class="text-center">
+                        <span class="fw-bold px-2.5 py-1 rounded-3 {% if product.quantity == 0 %}text-muted bg-secondary bg-opacity-10{% elif product.is_low_stock %}text-danger bg-danger bg-opacity-10{% else %}text-success bg-success bg-opacity-10{% endif %}" style="font-size: 0.9rem;">
+                            {{ product.quantity }}
+                        </span>
+                    </td>
+                    <td class="text-center text-muted font-monospace">{{ product.minimum_stock_level }}</td>
+                    <td class="text-center">
+                        {% if product.quantity == 0 %}
+                        <span class="badge bg-secondary text-uppercase py-1.5 px-3" style="font-size: 0.7rem;">Out of Stock</span>
+                        {% elif product.is_low_stock %}
+                        <span class="badge bg-danger text-uppercase py-1.5 px-3" style="font-size: 0.7rem;">Low Stock</span>
+                        {% else %}
+                        <span class="badge bg-success text-uppercase py-1.5 px-3" style="font-size: 0.7rem;">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-0">
+                        <div class="d-flex justify-content-center gap-1.5">
+                            <a href="{% url 'purchase_create' %}?product={{ product.id }}" class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" title="Record Purchase (Incoming)" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-plus-circle text-info"></i> Purchase
+                            </a>
+                            {% if product.quantity > 0 %}
+                            <a href="{% url 'sale_create' %}?product={{ product.id }}" class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" title="Record Sale (Outgoing)" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-minus-circle text-success"></i> Sale
+                            </a>
+                            {% else %}
+                            <button class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" disabled title="Cannot sell - Out of Stock" style="font-size: 0.8rem; opacity: 0.5;">
+                                <i class="fa-solid fa-minus-circle text-muted"></i> Sale
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <div class="py-4">
+                            <i class="fa-solid fa-warehouse d-block fs-1 mb-3 text-muted opacity-40"></i>
+                            No inventory records found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

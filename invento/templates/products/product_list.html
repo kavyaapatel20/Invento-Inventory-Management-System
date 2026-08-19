@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Invento{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold text-dark m-0" style="letter-spacing: -0.02em;">Product Catalog</h2>
+        <p class="text-muted m-0">Manage products, pricing levels, and safety stock rules</p>
+    </div>
+    <div>
+        {% if user.role == 'Admin' or user.role == 'Manager' %}
+        <a href="{% url 'product_create' %}" class="btn btn-primary fw-semibold shadow-sm px-4 py-2.5 d-inline-flex align-items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Add New Product
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="table-responsive border-0">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th class="ps-0">Product Name</th>
+                    <th>Category</th>
+                    <th>Supplier</th>
+                    <th class="text-end">Purchase Price</th>
+                    <th class="text-end">Selling Price</th>
+                    <th class="text-center">Stock Qty</th>
+                    <th class="text-center">Min. Stock</th>
+                    <th class="text-center pe-0">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td class="ps-0">
+                        <a href="{% url 'product_detail' product.id %}" class="fw-bold text-dark text-decoration-none hover-text-primary transition-all" style="font-size: 0.95rem;">
+                            {{ product.name }}
+                        </a>
+                        {% if product.is_low_stock %}
+                        <span class="badge bg-danger ms-1 text-uppercase" style="font-size: 0.6rem; vertical-align: middle;">Low Stock</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge bg-light text-dark">{{ product.category.name }}</span></td>
+                    <td class="text-muted" style="font-size: 0.875rem;">{{ product.supplier.name }}</td>
+                    <td class="text-end font-monospace fw-semibold">₹{{ product.purchase_price }}</td>
+                    <td class="text-end font-monospace fw-bold text-success">₹{{ product.selling_price }}</td>
+                    <td class="text-center">
+                        <span class="fw-bold px-2.5 py-1 rounded-3 {% if product.is_low_stock %}text-danger bg-danger bg-opacity-10{% else %}text-success bg-success bg-opacity-10{% endif %}" style="font-size: 0.9rem;">
+                            {{ product.quantity }}
+                        </span>
+                    </td>
+                    <td class="text-center text-muted font-monospace">{{ product.minimum_stock_level }}</td>
+                    <td class="pe-0">
+                        <div class="d-flex justify-content-center gap-1.5">
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" title="View Details" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-eye text-primary"></i> View
+                            </a>
+                            {% if user.role == 'Admin' or user.role == 'Manager' %}
+                            <a href="{% url 'product_update' product.id %}" class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" title="Edit Product" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-pen text-warning"></i> Edit
+                            </a>
+                            {% endif %}
+                            {% if user.role == 'Admin' %}
+                            <a href="{% url 'product_delete' product.id %}" class="btn btn-sm btn-light border px-2.5 py-1.5 rounded-3 text-secondary d-inline-flex align-items-center gap-1" title="Delete Product" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-trash text-danger"></i> Delete
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <div class="py-4">
+                            <i class="fa-solid fa-box-open d-block fs-1 mb-3 text-muted opacity-40"></i>
+                            No products found. Start by adding a product to the catalog.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .hover-text-primary {
+        transition: color 0.15s ease;
+    }
+    .hover-text-primary:hover {
+        color: var(--primary) !important;
+    }
+</style>
+{% endblock %}

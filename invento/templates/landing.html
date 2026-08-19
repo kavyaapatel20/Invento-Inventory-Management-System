@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invento - Premium Inventory Control{% endblock %}
+
+{% block login_content %}
+<div class="min-vh-100 d-flex flex-column justify-content-center align-items-center landing-wrapper" style="background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%); position: relative; overflow: hidden; font-family: 'Outfit', sans-serif; padding: 2rem;">
+    
+    <!-- Subtle pastel glowing background blobs -->
+    <div class="glow-blob glow-blob-1"></div>
+    <div class="glow-blob glow-blob-2"></div>
+
+    <!-- Centered Light Card -->
+    <div class="p-5 rounded-5 shadow-lg text-center position-relative" style="background: #ffffff; border: 1px solid var(--border); max-width: 560px; width: 100%; z-index: 2; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06) !important;">
+        
+        <!-- Glowing top border highlight -->
+        <div style="position: absolute; top: 0; left: 20%; right: 20%; height: 1px; background: linear-gradient(to right, transparent, rgba(99, 102, 241, 0.4), transparent);"></div>
+        
+        <!-- Logo -->
+        <div class="mb-4">
+            <span class="d-inline-flex align-items-center text-dark fs-4 fw-bold tracking-tight">
+                <i class="fa-solid fa-boxes-stacked text-primary me-2 shadow-sm" style="filter: drop-shadow(0 2px 8px var(--primary-glow));"></i>invento.
+            </span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="display-4 fw-extrabold text-dark mb-3" style="letter-spacing: -0.03em; line-height: 1.15; font-weight: 800;">
+            Inventory,<br><span style="background: linear-gradient(to right, #4f46e5, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">refined.</span>
+        </h1>
+
+        <!-- Short Description -->
+        <p class="mb-5 px-md-3" style="color: #64748b; font-size: 1.05rem; line-height: 1.6; font-weight: 400;">
+            A unified, role-based workspace designed to track stock, log transactions, and generate reports with precision.
+        </p>
+
+        <!-- CTA Action -->
+        <div class="d-grid gap-2 px-md-4">
+            <a href="{% url 'login' %}" class="btn btn-primary btn-lg py-3.5 fw-bold rounded-pill hover-scale btn-landing">
+                Get Started <i class="fa-solid fa-arrow-right ms-2 small" style="color: #ffffff !important;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Small Footer -->
+    <div class="mt-5 text-muted small position-relative" style="z-index: 2; opacity: 0.7; letter-spacing: 0.05em; font-weight: 500;">
+        &copy; {% now "Y" %} INVENTO. All rights reserved.
+    </div>
+</div>
+
+<style>
+    .landing-wrapper {
+        perspective: 1000px;
+    }
+    
+    /* Subtle Pastel Glowing Blobs */
+    .glow-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 1;
+        animation: float 20s infinite ease-in-out alternate;
+    }
+    
+    .glow-blob-1 {
+        width: 350px;
+        height: 350px;
+        background: rgba(199, 210, 254, 0.5); /* Soft Indigo */
+        top: 15%;
+        left: 15%;
+    }
+    
+    .glow-blob-2 {
+        width: 400px;
+        height: 400px;
+        background: rgba(233, 213, 255, 0.5); /* Soft Purple */
+        bottom: 15%;
+        right: 15%;
+        animation-delay: -7s;
+    }
+
+    .hover-scale {
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .hover-scale:hover {
+        transform: translateY(-2px) scale(1.02);
+    }
+    
+    .btn-landing {
+        font-family: 'Outfit', sans-serif;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+        border: none;
+        letter-spacing: 0.02em;
+        box-shadow: 0 8px 16px rgba(99, 102, 241, 0.25) !important;
+    }
+    
+    .btn-landing:hover {
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 12px 24px rgba(99, 102, 241, 0.4) !important;
+    }
+
+    .tracking-tight {
+        letter-spacing: -0.02em;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(-20px) scale(1.05); }
+    }
+</style>
+{% endblock %}

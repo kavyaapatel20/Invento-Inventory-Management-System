@@ -1,0 +1,402 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Invento{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold text-dark m-0" style="letter-spacing: -0.02em;">Dashboard Overview</h2>
+        <p class="text-muted m-0">Real-time statistics and stock tracking summary</p>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-5">
+    <!-- Total Products -->
+    {% if user.role == 'Admin' or user.role == 'Manager' %}
+    <div class="col-sm-6 {% if user.role == 'Admin' %}col-lg-2{% else %}col-lg-3{% endif %}">
+        <a href="{% url 'product_list' %}" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-products">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Products</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-dark" style="font-size: 1.75rem;">{{ total_products }}</h3>
+                    </div>
+                    <div class="metric-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Total Categories -->
+    {% if user.role == 'Admin' %}
+    <div class="col-sm-6 col-lg-2">
+        <a href="{% url 'category_list' %}" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-categories">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Categories</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-dark" style="font-size: 1.75rem;">{{ total_categories }}</h3>
+                    </div>
+                    <div class="metric-icon bg-opacity-10 text-purple" style="background-color: rgba(168, 85, 247, 0.1); color: #a855f7;">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Total Suppliers -->
+    {% if user.role == 'Admin' %}
+    <div class="col-sm-6 col-lg-2">
+        <a href="{% url 'supplier_list' %}" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-suppliers">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Suppliers</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-dark" style="font-size: 1.75rem;">{{ total_suppliers }}</h3>
+                    </div>
+                    <div class="metric-icon bg-opacity-10 text-indigo" style="background-color: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                        <i class="fa-solid fa-truck-field"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Total Purchases -->
+    <div class="col-sm-6 {% if user.role == 'Admin' %}col-lg-2{% elif user.role == 'Manager' %}col-lg-3{% else %}col-12 col-md-4{% endif %}">
+        <a href="{% url 'purchase_list' %}" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-purchases">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Purchases</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-dark" style="font-size: 1.75rem;">{{ total_purchases }}</h3>
+                    </div>
+                    <div class="metric-icon bg-info bg-opacity-10 text-info">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total Sales -->
+    <div class="col-sm-6 {% if user.role == 'Admin' %}col-lg-2{% elif user.role == 'Manager' %}col-lg-3{% else %}col-12 col-md-4{% endif %}">
+        <a href="{% url 'sales_list' %}" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-sales">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Sales</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-dark" style="font-size: 1.75rem;">{{ total_sales }}</h3>
+                    </div>
+                    <div class="metric-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="col-sm-6 {% if user.role == 'Admin' %}col-lg-2{% elif user.role == 'Manager' %}col-lg-3{% else %}col-12 col-md-4{% endif %}">
+        <a href="{% url 'inventory_status' %}?low_stock=true" class="text-decoration-none d-block h-100">
+            <div class="metric-card card-low-stock">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small font-weight-bold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.7rem;">Low Stock</span>
+                        <h3 class="fw-bold mt-2 mb-0 {% if low_stock_products > 0 %}text-danger{% else %}text-dark{% endif %}" style="font-size: 1.75rem;">{{ low_stock_products }}</h3>
+                    </div>
+                    <div class="metric-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-5">
+    <!-- Sales & Purchase Charts -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark m-0" style="letter-spacing: -0.019em;">Monthly Trends</h5>
+                <span class="badge bg-light text-muted p-2 border" style="font-size: 0.7rem;">Last 6 Months</span>
+            </div>
+            <div style="height: 320px; position: relative;">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stock Distribution -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold text-dark mb-4" style="letter-spacing: -0.019em;">Stock by Category</h5>
+            <div style="height: 320px; position: relative;" class="d-flex align-items-center justify-content-center">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Tables -->
+<div class="row g-4">
+    <!-- Recent Purchases -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2" style="letter-spacing: -0.019em;">
+                    <i class="fa-solid fa-cart-arrow-down text-info" style="font-size: 1.1rem;"></i>Recent Purchases
+                </h5>
+                <a href="{% url 'purchase_list' %}" class="btn btn-sm btn-light border text-primary small px-3 py-1.5 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">View All</a>
+            </div>
+            <div class="table-responsive border-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="border-top-0 ps-0">Product</th>
+                            <th class="border-top-0">Supplier</th>
+                            <th class="border-top-0 text-center">Qty</th>
+                            <th class="border-top-0 text-end pe-0">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_purchases %}
+                        <tr>
+                            <td class="fw-bold text-dark ps-0" style="font-size: 0.9rem;">{{ p.product.name }}</td>
+                            <td class="text-muted" style="font-size: 0.85rem;">{{ p.supplier.name }}</td>
+                            <td class="text-center"><span class="badge bg-light text-dark px-2.5 py-1">{{ p.quantity }}</span></td>
+                            <td class="text-end text-muted font-monospace pe-0" style="font-size: 0.8rem;">{{ p.date|date:"d M H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No recent purchases recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2" style="letter-spacing: -0.019em;">
+                    <i class="fa-solid fa-receipt text-success" style="font-size: 1.1rem;"></i>Recent Sales
+                </h5>
+                <a href="{% url 'sales_list' %}" class="btn btn-sm btn-light border text-primary small px-3 py-1.5 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">View All</a>
+            </div>
+            <div class="table-responsive border-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="border-top-0 ps-0">Product</th>
+                            <th class="border-top-0 text-center">Qty</th>
+                            <th class="border-top-0 text-end">Revenue</th>
+                            <th class="border-top-0 text-end pe-0">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in recent_sales %}
+                        <tr>
+                            <td class="fw-bold text-dark ps-0" style="font-size: 0.9rem;">{{ s.product.name }}</td>
+                            <td class="text-center"><span class="badge bg-light text-dark px-2.5 py-1">{{ s.quantity }}</span></td>
+                            <td class="text-end fw-bold text-success font-monospace" style="font-size: 0.9rem;">₹{{ s.total_revenue }}</td>
+                            <td class="text-end text-muted font-monospace pe-0" style="font-size: 0.8rem;">{{ s.date|date:"d M H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No recent sales recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Load data from template json context
+        const salesLabels = JSON.parse('{{ sales_labels_json|safe }}');
+        const salesData = JSON.parse('{{ sales_data_json|safe }}');
+        const purchaseLabels = JSON.parse('{{ purchase_labels_json|safe }}');
+        const purchaseData = JSON.parse('{{ purchase_data_json|safe }}');
+        
+        const categoryLabels = JSON.parse('{{ category_labels_json|safe }}');
+        const categoryData = JSON.parse('{{ category_data_json|safe }}');
+
+        // Align labels (union of labels to map cleanly)
+        const allLabels = Array.from(new Set([...salesLabels, ...purchaseLabels])).sort();
+        
+        // Map data to unified labels
+        const mappedSalesData = allLabels.map(lbl => {
+            const idx = salesLabels.indexOf(lbl);
+            return idx !== -1 ? salesData[idx] : 0;
+        });
+        const mappedPurchaseData = allLabels.map(lbl => {
+            const idx = purchaseLabels.indexOf(lbl);
+            return idx !== -1 ? purchaseData[idx] : 0;
+        });
+
+        // 1. Line / Bar Chart (Monthly Trends)
+        const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+        
+        // Custom area gradients
+        const salesGrad = trendsCtx.createLinearGradient(0, 0, 0, 300);
+        salesGrad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+        salesGrad.addColorStop(1, 'rgba(16, 185, 129, 0.00)');
+        
+        const purchaseGrad = trendsCtx.createLinearGradient(0, 0, 0, 300);
+        purchaseGrad.addColorStop(0, 'rgba(6, 182, 212, 0.22)');
+        purchaseGrad.addColorStop(1, 'rgba(6, 182, 212, 0.00)');
+
+        new Chart(trendsCtx, {
+            type: 'line',
+            data: {
+                labels: allLabels,
+                datasets: [
+                    {
+                        label: 'Sales Revenue (₹)',
+                        data: mappedSalesData,
+                        borderColor: '#10b981',
+                        backgroundColor: salesGrad,
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Purchase Expenses (₹)',
+                        data: mappedPurchaseData,
+                        borderColor: '#06b6d4',
+                        backgroundColor: purchaseGrad,
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#06b6d4',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 8,
+                            usePointStyle: true,
+                            padding: 20,
+                            font: { family: 'Outfit', size: 12, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleFont: { family: 'Outfit', size: 13, weight: '600' },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label.split(' ')[0] + ': ₹' + context.raw.toLocaleString('en-IN');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(226, 232, 240, 0.6)', drawBorder: false },
+                        ticks: {
+                            font: { family: 'Inter', size: 11 },
+                            color: '#64748b',
+                            callback: function(value) { return '₹' + value.toLocaleString('en-IN'); }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Outfit', size: 11 }, color: '#64748b' }
+                    }
+                }
+            }
+        });
+
+        // 2. Pie Chart (Stock by Category)
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    data: categoryData,
+                    backgroundColor: [
+                        '#6366f1', // Indigo
+                        '#a855f7', // Purple
+                        '#06b6d4', // Cyan
+                        '#10b981', // Success Green
+                        '#f59e0b', // Amber
+                    ],
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 8,
+                            usePointStyle: true,
+                            padding: 20,
+                            font: { family: 'Outfit', size: 12, weight: '500' },
+                            color: '#475569'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleFont: { family: 'Outfit', size: 13, weight: '600' },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return ' ' + context.label + ': ' + context.raw + ' items';
+                            }
+                        }
+                    }
+                },
+                cutout: '72%'
+            }
+        });
+    });
+</script>
+{% endblock %}

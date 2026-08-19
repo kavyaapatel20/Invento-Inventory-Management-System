@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} Details - Invento{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'product_list' %}" class="text-secondary text-decoration-none small">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Products
+    </a>
+    <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+        <h2 class="fw-bold text-dark m-0">{{ product.name }}</h2>
+        <div>
+            <a href="{% url 'product_update' product.id %}" class="btn btn-outline-secondary fw-semibold">
+                <i class="fa-solid fa-pen me-1"></i> Edit Product
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Specifications Card -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold text-dark mb-4">Product Specifications</h5>
+            
+            <div class="row g-3">
+                <div class="col-6">
+                    <span class="text-muted small d-block">Category</span>
+                    <span class="fw-semibold text-dark">{{ product.category.name }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-muted small d-block">Supplier</span>
+                    <span class="fw-semibold text-dark">{{ product.supplier.name }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-muted small d-block">Purchase Price</span>
+                    <span class="fw-bold text-dark font-monospace">₹{{ product.purchase_price }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-muted small d-block">Selling Price</span>
+                    <span class="fw-bold text-dark font-monospace">₹{{ product.selling_price }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-muted small d-block">Registered On</span>
+                    <span class="text-muted font-monospace">{{ product.created_at|date:"d M Y H:i" }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-muted small d-block">Safety Min. Stock</span>
+                    <span class="fw-semibold text-dark font-monospace">{{ product.minimum_stock_level }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stock Health Status Card -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h5 class="fw-bold text-dark mb-3">Inventory Health</h5>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <h1 class="display-3 fw-bold {% if product.is_low_stock %}text-danger{% else %}text-success{% endif %} m-0">
+                        {{ product.quantity }}
+                    </h1>
+                    <div>
+                        <span class="text-muted small d-block">Available Stock</span>
+                        {% if product.is_low_stock %}
+                        <span class="badge bg-danger text-uppercase px-2.5 py-1">Low Stock Alert</span>
+                        {% else %}
+                        <span class="badge bg-success text-uppercase px-2.5 py-1">In Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-top pt-3">
+                <div class="row text-center">
+                    <div class="col-6 border-end">
+                        <span class="text-muted small d-block">Gross Margin</span>
+                        <h4 class="fw-bold text-dark m-0">
+                            {% with purchase=product.purchase_price selling=product.selling_price %}
+                                {% if purchase > 0 %}
+                                    {% widthratio selling|add:0 purchase 100 as percentage %}
+                                    {{ percentage|add:"-100" }}%
+                                {% else %}
+                                    100%
+                                {% endif %}
+                            {% endwith %}
+                        </h4>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted small d-block">Stock Valuation</span>
+                        <h4 class="fw-bold text-primary m-0">
+                            {% widthratio product.quantity 1 product.purchase_price as val %}
+                            ₹{{ val }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction History tabs -->
+<div class="row g-4">
+    <!-- Purchases -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-cart-shopping text-info me-2"></i>Recent Incoming Purchases</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Qty</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in purchases %}
+                        <tr>
+                            <td class="small text-muted font-monospace">{{ p.date|date:"d M Y" }}</td>
+                            <td><span class="badge bg-light text-dark">{{ p.quantity }}</span></td>
+                            <td class="text-end font-monospace">₹{{ p.price }}</td>
+                            <td class="text-end fw-semibold text-dark font-monospace">₹{{ p.total_cost }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No purchase logs for this product.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-receipt text-success me-2"></i>Recent Outgoing Sales</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Qty</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sales %}
+                        <tr>
+                            <td class="small text-muted font-monospace">{{ s.date|date:"d M Y" }}</td>
+                            <td><span class="badge bg-light text-dark">{{ s.quantity }}</span></td>
+                            <td class="text-end font-monospace">₹{{ s.price }}</td>
+                            <td class="text-end fw-bold text-success font-monospace">₹{{ s.total_revenue }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No sales logs for this product.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

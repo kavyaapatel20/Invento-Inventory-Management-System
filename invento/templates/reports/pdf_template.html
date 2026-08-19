@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    <style>
+        @page {
+            size: a4;
+            margin: 2cm;
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                bottom: 1cm;
+                left: 2cm;
+                right: 2cm;
+                height: 1cm;
+            }
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            font-size: 10pt;
+            line-height: 1.5;
+        }
+        .header {
+            border-bottom: 2px solid #0f4c81;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .brand {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #0f4c81;
+        }
+        .title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #334155;
+        }
+        .meta {
+            font-size: 8pt;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th {
+            background-color: #0f4c81;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 8px;
+            font-size: 9pt;
+            border: 1px solid #0f4c81;
+        }
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 9pt;
+        }
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table style="width: 100%; border: none; margin: 0;">
+            <tr style="background: none;">
+                <td style="border: none; padding: 0; width: 60%;">
+                    <div class="brand">INVENTO</div>
+                    <div class="title">{{ title }}</div>
+                </td>
+                <td style="border: none; padding: 0; text-align: right; width: 40%; vertical-align: bottom;">
+                    <div class="meta">Generated: {{ generated_at }}</div>
+                    <div class="meta">Format: PDF Report</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                {% for header in headers %}
+                <th>{{ header }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                {% for cell in row %}
+                <td>{{ cell }}</td>
+                {% endfor %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="{{ headers|length }}" style="text-align: center; color: #64748b;">No records found matching this report criteria.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div id="footer_content" style="text-align: right; font-family: Helvetica, Arial, sans-serif; font-size: 8pt; color: #64748b; display: none;">
+        Page <pdf:pagenumber> of <pdf:pagecount>
+    </div>
+</body>
+</html>
